@@ -3,23 +3,33 @@
 from __future__ import annotations
 
 import sys
-import typer
 from pathlib import Path
+
+import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.rule import Rule
 
 from roast.engine import roast_code
 
-app = typer.Typer(name="roast", help="Brutally honest code review from a senior engineer who has seen things.")
+app = typer.Typer(
+    name="roast", help="Brutally honest code review from a senior engineer who has seen things."
+)
 console = Console()
 
 
 def _detect_language(path: str) -> str:
     ext_map = {
-        ".py": "python", ".ts": "typescript", ".js": "javascript",
-        ".go": "go", ".rs": "rust", ".java": "java", ".rb": "ruby",
-        ".cs": "csharp", ".cpp": "cpp", ".sh": "bash",
+        ".py": "python",
+        ".ts": "typescript",
+        ".js": "javascript",
+        ".go": "go",
+        ".rs": "rust",
+        ".java": "java",
+        ".rb": "ruby",
+        ".cs": "csharp",
+        ".cpp": "cpp",
+        ".sh": "bash",
     }
     return ext_map.get(Path(path).suffix.lower(), "unknown")
 
@@ -51,16 +61,20 @@ def main(
 
     language = language or "unknown"
 
-    console.print(f"\n[dim]Submitting {len(code.splitlines())} lines of {language} to the roast...[/dim]\n")
+    console.print(
+        f"\n[dim]Submitting {len(code.splitlines())} lines of {language} to the roast...[/dim]\n"
+    )
 
     result = roast_code(code, language, mercy)
 
-    console.print(Panel.fit(
-        f"[bold]{result.roast}[/bold]",
-        title=f"Code Roast — {language} ({result.line_count} lines)",
-        border_style="red",
-        padding=(1, 2),
-    ))
+    console.print(
+        Panel.fit(
+            f"[bold]{result.roast}[/bold]",
+            title=f"Code Roast — {language} ({result.line_count} lines)",
+            border_style="red",
+            padding=(1, 2),
+        )
+    )
 
     if result.specific_issues:
         console.print()

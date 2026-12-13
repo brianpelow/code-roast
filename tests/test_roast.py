@@ -1,6 +1,6 @@
 """Tests for code-roast engine."""
 
-from roast.engine import roast_code, _rule_roast, RoastResult
+from roast.engine import RoastResult, _rule_roast, roast_code
 
 
 def test_roast_returns_result() -> None:
@@ -25,8 +25,10 @@ def test_todo_detected() -> None:
 def test_hardcoded_secret_detected() -> None:
     code = 'api_key = "sk-super-secret-12345"'
     result = _rule_roast(code, "python", 1, False)
-    assert any("credential" in i.lower() or "password" in i.lower() or "secret" in i.lower()
-               for i in result.specific_issues)
+    assert any(
+        "credential" in i.lower() or "password" in i.lower() or "secret" in i.lower()
+        for i in result.specific_issues
+    )
 
 
 def test_mercy_mode_softer() -> None:
@@ -46,5 +48,7 @@ def test_has_issues_property() -> None:
 
 
 def test_clean_code_gets_issue() -> None:
-    result = _rule_roast("def greet(name: str) -> str:\n    return f'Hello {name}'", "python", 2, False)
+    result = _rule_roast(
+        "def greet(name: str) -> str:\n    return f'Hello {name}'", "python", 2, False
+    )
     assert len(result.specific_issues) > 0
