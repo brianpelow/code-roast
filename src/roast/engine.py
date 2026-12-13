@@ -65,7 +65,7 @@ SCORE: <a made-up score like "4/10 - will haunt your dreams" or "7/10 - disappoi
 VERDICT: <one final sentence, the kind a senior engineer mutters while closing the PR>"""
 
         response = client.chat.completions.create(
-            model="meta-llama/llama-3.1-8b-instruct:free",
+            model="openrouter/free",
             max_tokens=500,
             messages=[{"role": "user", "content": prompt}],
         )

@@ -40,7 +40,7 @@ Overall: 3/10 — shows promise, needs therapy.
 
 ```bash
 export OPENROUTER_API_KEY=your_key
-pip install code-roast
+pip install git+https://github.com/brianpelow/code-roast
 ```
 
 ## License
