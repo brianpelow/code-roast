@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-
 FALLBACK_ROASTS = [
     "This code works, which is the nicest thing I can say about it.",
     "I have seen worse. Not much worse, but some worse.",
@@ -20,6 +19,7 @@ FALLBACK_ROASTS = [
 @dataclass
 class RoastResult:
     """Result of a code roast."""
+
     language: str
     line_count: int
     roast: str
@@ -46,9 +46,14 @@ def roast_code(code: str, language: str = "unknown", mercy: bool = False) -> Roa
 def _ai_roast(code: str, language: str, line_count: int, mercy: bool, api_key: str) -> RoastResult:
     try:
         from openai import OpenAI
+
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
 
-        tone = "constructive but honest" if mercy else "brutally honest, funny, and savage but never mean-spirited"
+        tone = (
+            "constructive but honest"
+            if mercy
+            else "brutally honest, funny, and savage but never mean-spirited"
+        )
         prompt = f"""You are a senior engineer with 20 years of experience who has seen every possible way to write bad code. You are reviewing the following {language} code.
 
 Your tone is {tone}. You find specific problems, explain why they are problems, and suggest fixes. You are funny. You have opinions. You have been hurt before.
@@ -70,7 +75,7 @@ VERDICT: <one final sentence, the kind a senior engineer mutters while closing t
             messages=[{"role": "user", "content": prompt}],
         )
         return _parse_roast_response(response.choices[0].message.content, language, line_count)
-    except Exception:
+    except Exception:  # noqa: BLE001 - any model failure degrades to the deterministic rules
         return _rule_roast(code, language, line_count, mercy)
 
 
@@ -81,13 +86,17 @@ def _parse_roast_response(text: str, language: str, line_count: int) -> RoastRes
         for key in ("ISSUES", "ROAST", "SCORE", "VERDICT"):
             if line.startswith(f"{key}:"):
                 current = key
-                sections[key] = line[len(key)+1:].strip()
+                sections[key] = line[len(key) + 1 :].strip()
                 break
         else:
             if current and current in sections:
                 sections[current] += "\n" + line
 
-    issues = [l.lstrip("- ").strip() for l in sections.get("ISSUES", "").splitlines() if l.strip().startswith("-")]
+    issues = [
+        l.lstrip("- ").strip()
+        for l in sections.get("ISSUES", "").splitlines()
+        if l.strip().startswith("-")
+    ]
 
     return RoastResult(
         language=language,
@@ -105,16 +114,23 @@ def _rule_roast(code: str, language: str, line_count: int, mercy: bool) -> Roast
     code_lower = code.lower()
 
     if "except:" in code or "except exception:" in code_lower:
-        issues.append("Bare except clause detected — somewhere something is silently failing and you will find out at 2am")
+        issues.append(
+            "Bare except clause detected — somewhere something is silently failing and you will "
+            "find out at 2am"
+        )
     if "TODO" in code or "FIXME" in code or "HACK" in code:
         count = code.count("TODO") + code.count("FIXME") + code.count("HACK")
         issues.append(f"{count} TODO/FIXME/HACK comment(s) — future you is already disappointed")
     if "password" in code_lower or "secret" in code_lower or "api_key" in code_lower:
         issues.append("Possible hardcoded credential — please don't do this to yourself")
     if code_lower.count("def ") > 10:
-        issues.append(f"{code_lower.count('def ')} functions in one file — this is a file, not a novel")
+        issues.append(
+            f"{code_lower.count('def ')} functions in one file — this is a file, not a novel"
+        )
     if "sleep(" in code_lower:
-        issues.append("time.sleep() detected — someone is waiting for something and hoping for the best")
+        issues.append(
+            "time.sleep() detected — someone is waiting for something and hoping for the best"
+        )
     if not issues:
         issues.append("No obvious disasters found — suspiciously clean, keep an eye on this one")
 
@@ -123,8 +139,18 @@ def _rule_roast(code: str, language: str, line_count: int, mercy: bool) -> Roast
         roast = "This is fine. Not great. Not terrible. Fine."
 
     score_num = max(1, min(9, 10 - len(issues) * 2))
-    descriptors = ["career-defining mistake", "needs prayer", "concerning", "mediocre", "acceptable",
-                   "not bad", "pretty good", "solid", "impressive", "chef's kiss"]
+    descriptors = [
+        "career-defining mistake",
+        "needs prayer",
+        "concerning",
+        "mediocre",
+        "acceptable",
+        "not bad",
+        "pretty good",
+        "solid",
+        "impressive",
+        "chef's kiss",
+    ]
     score = f"{score_num}/10 — {descriptors[score_num - 1]}"
 
     return RoastResult(
