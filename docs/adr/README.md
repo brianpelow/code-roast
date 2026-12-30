@@ -1,3 +1,5 @@
-﻿# Architecture Decision Records
+# Architecture decision records
 
-This directory contains ADRs for code-roast.
+| Record | Decision |
+|--------|----------|
+| [0001](./0001-the-roast-works-without-a-model.md) | The roast works without a model |

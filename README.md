@@ -1,4 +1,4 @@
-﻿# code-roast
+# code-roast
 
 > Paste any code and get it brutally but lovingly roasted by a senior engineer who has seen things.
 

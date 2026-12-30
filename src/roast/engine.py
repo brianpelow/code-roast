@@ -93,9 +93,9 @@ def _parse_roast_response(text: str, language: str, line_count: int) -> RoastRes
                 sections[current] += "\n" + line
 
     issues = [
-        l.lstrip("- ").strip()
-        for l in sections.get("ISSUES", "").splitlines()
-        if l.strip().startswith("-")
+        line.lstrip("- ").strip()
+        for line in sections.get("ISSUES", "").splitlines()
+        if line.strip().startswith("-")
     ]
 
     return RoastResult(

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -7,12 +7,12 @@ name = "code-roast"
 version = "0.1.0"
 description = "Paste any code and get it brutally but lovingly roasted by a senior engineer who has seen things"
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.12"
-authors = [{ name = "Brian Pelow", email = "brianpelow@github" }]
+authors = [{ name = "Brian Pelow" }]
 keywords = ["cli", "fun", "llm", "code-review", "developer-tools"]
 dependencies = [
-    "pydantic>=2.7.0",
     "rich>=13.7.0",
     "typer>=0.12.0",
     "openai>=1.30.0",
@@ -37,3 +37,7 @@ target-version = "py312"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
+ignore = ["B008"]  # Typer declares options in argument defaults
